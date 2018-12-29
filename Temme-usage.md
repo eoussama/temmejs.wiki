@@ -6,7 +6,7 @@ Like any other library, **Temme** is just as shy and needs to be invited to your
 After adding Temme to your project, simply visualize an HTML skeleton in your head and describe it as a javascript object.
 
 
-### Example
+### Example for the browser
 
 Let's take the following HTML snippet as a starting point:
 
@@ -118,3 +118,36 @@ And simply, just like that, the resulting HTML is the following:
 ```
 
 For more examples, have a look at [this sandbox file](https://github.com/EOussama/temmejs/blob/master/tests/sandbox/index.html) and [this HTML example](https://github.com/EOussama/temmejs/blob/master/examples/index.html).
+
+
+### Example for a node environment.
+
+Example of a node environment.
+As simple and straightforward as we saw on the browser's side of things, the only difference is how we access Temme, and that's by requiring it.
+
+```js
+// es5
+var Temme = require('path/to/temme');
+
+// es6
+import Temme from 'path/to/temme';
+As for the usages, it remains just as in the browser.
+
+// The host element.
+var target = document.createEelement('div');
+
+// The hierarchy.
+var hierarchy = {
+    classes: ['red']
+}
+
+// Telling Temme to do its thing.
+try {
+
+    Temme.parse(hierarchy, target);
+}
+catch (e) {
+
+    console.error(e.name, e.message);
+}
+```
