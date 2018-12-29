@@ -99,6 +99,24 @@ The HTML data attributes that the parsed element will have.
 
 ---
 
+#### `childNodes`
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Array<Object>` | `[]` | Any valid array of hierarchy obejcts. |
+
+The children nodes of the parsed HTML element.
+
+---
+
+#### `templates`
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Array<Object>` | `[]` | Any valid array of template obejcts. |
+
+The template objects of a hierarchy element.
+
+---
+
 #### `content`
 | Data type | Default value | Accepted value(s) |
 |:---------:|:-------------:|:-----------------:|
@@ -123,3 +141,10 @@ The type of the HTML's content corresponds to `textContent` and `innerHTML` resp
 The content of the HTML element.
 
 ---
+
+#### `from`
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Object` | `from:{ ref: "", mode: "append", include:["name", "id", "classes", "attributes", "dataset", "content", "childNodes"], exclude:[], children: { allow: false, placement: "after" } }` | - |
+
+The referencing configuration used to inherit options from another hierarchy object/template.
