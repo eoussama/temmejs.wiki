@@ -41,22 +41,27 @@ You only give primitive values for the options you're interested in, and Temme p
 
 A unique (6 for non-templates or 4 for templates) characters alphanumeric string assigned by Temme internally that you can't assign to a hierarchy yourself. It helps Temme identify which hierarchy object is which and distinguishes between a template and a non-template object.
 
+---
 
 #### `ref`
 
-##### Data type: `string`.
-##### Default value: Empty string.
-##### Any valid string that doesn't start with `@` because that's a reserved symbol.
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `string` | Empty string. | Any valid string that doesn't start with `@` because that's a reserved symbol. |
+
 A reference string that's given to a hierarchy object so that other hierarchy objects/templates can reference it by.
 
+---
 
 #### `id`
 
-##### Data type: `string`.
-##### Default value: Empty string.
-##### Accepted value(s): Any valid string that doesn't break the HTML element id rules.
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `string` | Empty string. | Any valid string that doesn't break the HTML element id rules. |
+
 The id you wish the element that will be parsed from the hierarchy object to have.
 
+---
 
 | `name` | `string` | `div` | Any valid string. | The HTML tag name (ex; h1, div, button, input, table, some-custom-tag...). |
 | `classes` | `Array(string)` | `[]` | Any valid array of strings that doesn't break the HTML element classes rules. | The HTML classes that the parsed element will have. |
