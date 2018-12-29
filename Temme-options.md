@@ -32,6 +32,7 @@ The following is a fully sanitized and valid hierarchy object.
 }
 ```
 
+Note that all options and sub-options are case sensitive and their value types are absolute, any invalid inputs will have Temme throw an error and call off the whole process.
 You could, of course, populate each one of your hierarchy manually, but as you can see, that would be time-consuming on its own, and the massive size of only one of them (shown above) is pretty intimidating by itself.
 You only give primitive values for the options you're interested in, and Temme populates the rest with default values.
 
