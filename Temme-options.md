@@ -148,3 +148,61 @@ The content of the HTML element.
 | `Object` | `from:{ ref: "", mode: "append", include:["name", "id", "classes", "attributes", "dataset", "content", "childNodes"], exclude:[], children: { allow: false, placement: "after" } }` | - |
 
 The referencing configuration used to inherit options from another hierarchy object/template.
+
+##### `ref`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `string` | Empty string. | An existing reference of some other hierarchy/template object that's on the same level of depth or lowers that the said hierarchy object. |
+
+The reference of the hierarchy object you want to inherit the options from.
+
+##### `mode`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `string` | `append` or `override`. | The mode of the inheritance. |
+
+How the options should be inherited, `append` is the default, and it inherits the options that are not populated by the end-user. `override` overrides all of the options upon inheritance.
+
+##### `include`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Array<string>` | ["name", "id", "classes", "attributes", "dataset", "content", "childNodes"]. | Specifies what options to inherit. |
+
+Tells Temme what options to inherit, anything that's not inside of the array is immediately ignored. You can only have valid option names in the array.
+If no `include` sub-option is manually added, Temme will automatically inherit everything from the referenced hierarchy object.
+
+##### `exclude`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Array<string>` | []. | Specifies what options to not inherit. |
+
+Tells Temme what options to not inherit, anything that's inside of the array is immediately ignored. You can only have valid option names in the array.
+If no `exclude` sub-option is manually added, Temme will automatically inherit everything from the referenced hierarchy object.
+
+##### `children`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Object` | `{ allow: false, placement: "after" }`. | How Temme goes around inheriting childNodes. |
+
+Tells Temme how to process the inheritance of children nodes.
+
+##### `allow`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `boolean` | `false` | `true` or `false` |
+
+If set to `true`, the referencing hierarchy object will inherit the referenced hierarchy object's childNodes option and vice versa.
+
+##### `placement`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `string` | `after` | `after` or `before`. |
+
+The placemenet of the inherited childNodes, after or before the inheriting hierarchy object's childNodes.
