@@ -63,9 +63,47 @@ The id you wish the element that will be parsed from the hierarchy object to hav
 
 ---
 
-| `name` | `string` | `div` | Any valid string. | The HTML tag name (ex; h1, div, button, input, table, some-custom-tag...). |
-| `classes` | `Array(string)` | `[]` | Any valid array of strings that doesn't break the HTML element classes rules. | The HTML classes that the parsed element will have. |
-| `attributes` | `Object` | `{}` | Any valid object of key/pair values that doesn't break the HTML element attributes rules. | The HTML attributes that the parsed element will have. |
-| `dataset` | `Object` | `{}` | Any valid object of key/pair values that doesn't break the HTML element dataset rules. | The HTML data attributes that the parsed element will have. |
-| `content` | `Object` | `{ type: "text", value: "" }` | The `type` sub-option must either be `text` or `html` indicating `textContent` and `innerHTML` respectively. | The HTML content (textContent or innerHTML) that the parsed element will have. |
-| `from` | `Object` | ``|||
+#### `name`
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `string` | `div` | Any valid string. |
+
+The HTML tag name (ex; h1, div, button, input, table, some-custom-tag...).
+
+---
+
+#### `classes`
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Array<string>` | `[]` | Any valid array of strings that doesn't break the HTML element classes rules. |
+
+The HTML classes that the parsed element will have.
+
+---
+
+#### `attributes`
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Object` | `{}` | Any valid object of key/pair values that doesn't break the HTML element attributes rules. |
+
+The HTML attributes that the parsed element will have.
+
+---
+
+#### `dataset`
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Object` | `{}` | Any valid object of key/pair values that doesn't break the HTML element dataset rules. |
+
+The HTML data attributes that the parsed element will have.
+
+---
+
+#### `content`
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `Object` | `{ type: "text", value: "" }` | The `type` sub-option must either be `text` or `html` indicating `textContent` and `innerHTML` respectively. |
+
+The HTML content (textContent or innerHTML) that the parsed element will have.
+
+---
