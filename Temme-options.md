@@ -203,6 +203,6 @@ If set to `true`, the referencing hierarchy object will inherit the referenced h
 
 | Data type | Default value | Accepted value(s) |
 |:---------:|:-------------:|:-----------------:|
-| `string` | `after` | `after` or `before`. |
+| `string` | `after` | `after` or `before` |
 
-The placemenet of the inherited childNodes, after or before the inheriting hierarchy object's childNodes.
+The placement of the inherited childNodes, after or before the inheriting hierarchy object's childNodes.
