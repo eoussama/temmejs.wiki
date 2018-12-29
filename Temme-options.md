@@ -37,5 +37,10 @@ You only give primitive values for the options you're interested in, and Temme p
 
 -----------------------------------------------
 | Option | Type | Default value | Accepted values | Description |
-|--------|------|---------------|-----------------|-------------|
+|--------|------|---------------|:-----------------:|-------------|
+| temmeIds | Array<string> | Assigned by Temme | - | A unique (6 for non-templates or 4 for templates) characters alphanumeric string assigned by Temme internally that you can't assign to a hierarchy yourself. It helps Temme identify which hierarchy object is which and distinguishes between a template and a non-template object. |
+||||||
+||||||
+||||||
+||||||
 ||||||
