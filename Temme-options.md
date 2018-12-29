@@ -106,4 +106,20 @@ The HTML data attributes that the parsed element will have.
 
 The HTML content (textContent or innerHTML) that the parsed element will have.
 
+##### `type`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `string` | `text` | `text` or `html` |
+
+The type of the HTML's content corresponds to `textContent` and `innerHTML` respectively.
+
+##### `value`
+
+| Data type | Default value | Accepted value(s) |
+|:---------:|:-------------:|:-----------------:|
+| `string` | Empty string. | Any valid array. |
+
+The content of the HTML element.
+
 ---
