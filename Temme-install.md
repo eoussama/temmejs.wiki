@@ -31,7 +31,7 @@ https://cdn.jsdelivr.net/npm/temmejs@latest/dist/temme.min.js
 
 ### Manual download
 
-If you want it the real old school way, you can manually download the [the latest version of Temme from here](https://github.com/EOussama/temmejs/releases/tag/v1.0.0).
+If you want it the real old school way, you can manually download the [the latest version of Temme from here](https://github.com/EOussama/temmejs/releases/latest/).
 Or refer to [this link](https://github.com/EOussama/temmejs/releases/) for targeting a specific version.
 
 ### Build it yourself.
