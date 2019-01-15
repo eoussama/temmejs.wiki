@@ -58,7 +58,7 @@ Just as declared above, the child element that referenced its parent will inheri
 You can read more about those options [here](https://github.com/EOussama/temmejs/wiki/Temme-options).
 
 
-## Object to Object inheritance.
+## Object to Object inheritance
 
 As teased above, you can arrange for as many inheritances as you want, so long they are valid.
 
@@ -149,7 +149,7 @@ Basically, the first sibling inherited extra options from the parent, and then, 
 If you're wondering why the indexes of the classes changed after the inheritance process, it's because they were sorted by Temme, and of course, if any duplicates are found would be eliminated.
 
 
-## Template to Template inheritance.
+## Template to Template inheritance
 
 Much like the previous Object-to-Object inheritance, only between templates.
 
