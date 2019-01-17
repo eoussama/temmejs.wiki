@@ -131,7 +131,8 @@ var Temme = require('path/to/temme');
 
 // es6
 import Temme from 'path/to/temme';
-As for the usages, it remains just as in the browser.
+
+// As for the usages, it remains just as in the browser.
 
 // The host element.
 var target = document.createEelement('div');
