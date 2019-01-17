@@ -22,8 +22,8 @@ The following is a fully sanitized and valid hierarchy object.
    from:{
       ref: "",
       mode: "append",
-     include:["name", "id", "classes", "attributes", "dataset", "content", "childNodes"],
-      exclude:[]
+      include:["name", "id", "classes", "attributes", "dataset", "content", "childNodes"],
+      exclude:[],
       children: {
          allow: false,
          placement: "after"
