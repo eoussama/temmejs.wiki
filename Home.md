@@ -16,8 +16,8 @@ With javascript objects as the blueprint and you as the engineer, you can produc
 
 You might have been wondering, yeah cool, but why though?
 
-Comparing both **Temme**'s and _Emmet_'s syntaxes, it's clearly apparent that _Emmet_ blows **Temme** away in terms of swiftness, you just hit up short instructions in plain text, and then boom.
+Comparing both **Temme**'s and Emmet's syntaxes, it's clearly apparent that _Emmet_ is more on the swift side, you just hit up short instructions in plain text, and then boom.
 
-**Temme** focuses on the data structure more, it's much better than manually working with createElement and prettier than direct HTML embed innerHTML.
+**Temme** focuses on the data structure more, it's much better than manually working with native DOM manipulation methods and prettier than forcefully injecting HTML directly.
 
-One other strong point that **Temme** has going on is it being javascript-object oriented, meaning, it can easily be parsed into JSON and vice versa.
+One other point of strength **Temme** has going for is it being javascript-object oriented, meaning, it can easily be parsed into JSON and vice versa.
