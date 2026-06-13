@@ -29,5 +29,3 @@ That command will:
 # Summary
 
 **Temme** gives you a declarative, object-based way to generate HTML with JavaScript.
-
-If you want to create DOM structures from data, reuse node definitions through templates and references, and avoid verbose manual DOM code, **Temme** provides a compact and flexible approach that matches the current library API and behavior.
