@@ -1,341 +1,395 @@
-# Inheritance
+# Description
+
+**Temme** (Emmet in reverse) is a lightweight JavaScript library for generating and composing HTML structures from plain JavaScript objects.
+
+Instead of writing imperative DOM manipulation code or injecting raw HTML strings, you describe your UI as a hierarchy object and let **Temme** turn it into real DOM nodes. The library is especially useful when you want a clean, data-driven way to create markup, reuse structure, and compose elements programmatically.
+
+Temme currently exposes a modern named-export API:
+
+- `parse(hierarchy, target, endCallback?, nodeCallback?)`
+- `validate(hierarchy)`
+
+It also supports advanced composition features such as templates, references, inheritance, include/exclude ranges, and controlled child inheritance.
+
 ---
+
+# How does it work?
+
+With **Temme**, building DOM trees is done by describing elements as JavaScript objects.
+
+A hierarchy can define things like:
+
+- element name
+- id
+- classes
+- attributes
+- dataset values
+- content
+- child nodes
+- reusable templates
+- inheritance from other nodes or templates
+
+Once the hierarchy is defined, you pass it to `parse(...)` along with a target HTML element. Temme validates the structure, sanitizes it, resolves references and inheritance rules, and finally renders the resulting DOM tree into the target.
+
+In practice, this means you can model complex HTML structures in a way that is:
+
+- readable
+- composable
+- reusable
+- easy to serialize as JSON
+
+In fact, the documentation website itself is generated with **Temme**.
+
+---
+
+# Advantages
+
+You might ask: why use this instead of plain DOM APIs or Emmet-style shorthand?
+
+## 1. Structured, data-first authoring
+
+While **Emmet** is optimized for fast shorthand expansion, **Temme** is optimized for working with structured JavaScript data. That makes it a better fit for programmatic DOM generation.
+
+## 2. Cleaner than manual DOM manipulation
+
+Temme removes a lot of repetitive low-level DOM code such as:
+
+- repeated `document.createElement(...)`
+- repeated `appendChild(...)`
+- repetitive attribute and class assignment
+- manual nesting logic
+
+## 3. Safer and clearer than raw HTML injection
+
+For many use cases, describing content as objects is easier to read and maintain than assembling large HTML strings manually.
+
+## 4. Reuse through templates and references
+
+Temme supports reusable templates and inheritance rules, which makes it easier to share structure and styling across multiple nodes without duplicating configuration.
+
+## 5. JSON-friendly
+
+Because Temme works with plain object hierarchies, its structures can be serialized to and from JSON easily. This makes it useful for configuration-driven rendering and data-based UI generation workflows.
+
+## 6. Validation support
+
+The current version includes `validate(hierarchy)`, which lets you check whether a hierarchy is valid before rendering it.
+
+---
+
+# Current API
+
+```ts
+parse(
+  hierarchy: object,
+  target: HTMLElement,
+  endCallback?: (hierarchy: Hierarchy) => void | Promise<void>,
+  nodeCallback?: (temmeId: string, hierarchy: Hierarchy) => void
+): object;
+
+validate(hierarchy: object): {
+  valid: boolean;
+  error: Error | null;
+};
+```
+
+---
+
+# Build
+
+Building Temme locally is straightforward. Run:
+
+```bash
+pnpm prod
+```
+
+That command will:
+
+- remove previous build artifacts from `dist` and `build`
+- build the distributable package with `tsup`
+- generate the browser-ready documentation bundle at `docs/assets/js/lib/temme.js`
+
+## Available scripts
+
+| Command          | Description |
+|------------------|-------------|
+| `pnpm clean`     | Deletes the `dist` and `build` folders. |
+| `pnpm build`     | Builds the package outputs into `dist` using `tsup`. |
+| `pnpm dev`       | Runs `tsup` in watch mode for development. |
+| `pnpm build:docs`| Builds the browser bundle used by the docs website. |
+| `pnpm prod`      | Runs `clean`, `build`, and `build:docs`. |
+| `pnpm test`      | Runs the unit test suite. |
+| `pnpm typecheck` | Runs TypeScript type checking without emitting files. |
+| `pnpm lint`      | Runs the linter. |
+| `pnpm lint:fix`  | Runs the linter and applies automatic fixes where possible. |
+
+---
+
+# Inheritance
 
 ## Description
 
-Option inheritance is where **Temme** really shines, much like in _object oriented programming_ with classes, hierarchy objects can inherit each other's options to minimize the need for duplication.
+Inheritance is one of Temme’s main composition features. It allows one hierarchy object to reuse options from another object or template so you can reduce duplication and keep your hierarchy definitions concise.
 
-There are three cases of inheritance (_Also called hierarchy referencing_):
+Temme supports three inheritance patterns:
 
-- **Object to Object reference**: When a hierarchy object references another hierarchy object with the same or higher scope, in other words, this applies only to sibling reference or child to parent reference, and never vice versa.
+- **Object to Object**: a rendered hierarchy object inherits from another rendered hierarchy object in a valid scope.
+- **Object to Template**: a rendered hierarchy object inherits from a template.
+- **Template to Template**: a template inherits from another template.
 
-- **Object to Template reference**: When an object references a template and inherits its options. As templates are never rendered, they make for the perfect dummy hierarchies that are only good for inheritance. Keep in mind that templates can never reference a non-template hierarchy.
+Templates are never rendered directly, which makes them ideal for reusable presets and shared definitions.
 
-- **Template to Template reference**: When a template hierarchy references another template hierarchy, the same scoping logic applies here just like the Object-to-Object case.
+The primary inheritable options are:
 
-Only the following options can be inherited:
-
-- attributes
-- childNodes
-- classes
-- content
-- dataset
-- id
-- name
-
+- `attributes`
+- `childNodes`
+- `classes`
+- `content`
+- `dataset`
+- `id`
+- `name`
 
 ## Syntax
 
 ```js
-// Some random hierarchy object declaration.
 const hierarchy = {
-
-    // The hierarchy's reference, this is mandatory so that
-    // the other hierarchies can reference it.
-    ref: 'parent',
-
-    // Some option here.
-    // Some option here.
-    // Some more options here...
-
-    // The children of the hierarchy object.
-    childNodes: [
-        {
-            // The referencing option, this is what basically tells Temme
-            // what to reference and how to do the said reference.
-            from: {
-
-                // The reference of the hierarchy object to inherit the 
-                // options from.
-                ref: 'parent'
-            }
-        }
-    ]
-}
+  ref: "parent",
+  childNodes: [
+    {
+      from: {
+        ref: "parent"
+      }
+    }
+  ]
+};
 ```
 
-Just as declared above, the child element that referenced its parent will inherit all of the parent's options, of course, the inheritance can be altered to meet your needs, like changing the mode to be either _append_ or _override_, include only or exclude some options, inherited the referenced hierarchy's children and more...
-You can read more about those options [here](https://github.com/EOussama/temmejs/wiki/Temme-options).
+A referencing hierarchy object uses the `from` option to describe what it inherits and how the inheritance should behave.
 
+The `from` option supports:
+
+- `ref`: the referenced object or template
+- `mode`: inheritance mode (`append` or `override`)
+- `include`: inherit only specific options
+- `exclude`: ignore specific options
+- `children`: control whether inherited children are included and where they are placed
 
 ## Object to Object inheritance
 
-As teased above, you can arrange for as many inheritances as you want, so long they are valid.
-
 ```js
-// Some random hierarchy object declaration.
 const hierarchy = {
-
-    ref: 'parent',
-    attributes: { visible: true },
-    classes: ['red', 'blue'],
-    childNodes: [
-        {
-            // Inheriting from the parent.
-            ref: 'sibling',
-            name: 'h1',
-            classes: ['yellow']
-            dataset: {
-                id: 100,
-                title: 'Some title'
-            },
-            from: {
-                ref: 'parent'
-            }
-        },
-        {
-            // Inheriting from the sibling.
-            name: 'p',
-            from: {
-                ref: 'sibling'
-            }
-        }
-    ]
-}
+  ref: "parent",
+  attributes: { visible: true },
+  classes: ["red", "blue"],
+  childNodes: [
+    {
+      ref: "sibling",
+      name: "h1",
+      classes: ["yellow"],
+      dataset: {
+        id: 100,
+        title: "Some title"
+      },
+      from: {
+        ref: "parent"
+      }
+    },
+    {
+      name: "p",
+      from: {
+        ref: "sibling"
+      }
+    }
+  ]
+};
 ```
 
-So to simplify it, let's visualize the primary state of the three hierarchy objects along with their set inheritance-allowed options.
+In this example:
 
-- **The parent hierarchy**:
-    - **attributes**:
-        - > **visible**: _true_
-    - **classes**:
-        - > **0**: _red_
-        - > **1**: _blue_
+- the first child inherits from `parent`
+- the second child inherits from `sibling`
+- inherited values accumulate as references are resolved
 
-- **The first sibling**:
-    - **classes**:
-        - > **0**: _yellow_
-    - **dataset**:
-        - > **id**: _100_
-        - > **title**: _Some title_
-
-- **The second sibling**:
-    - > no options
-
-After all the references are processed and everthing that needed inheritance has been inherited, this would be the resulting hierarchy object:
-
-- **The parent hierarchy**:
-    - **attributes**:
-        - > **visible**: _true_
-    - **classes**:
-        - > **0**: _red_
-        - > **1**: _blue_
-
-- **The first sibling**:
-    - **attributes**:
-        - > **visible**: _true_
-    - **classes**:
-        - > **0**: _blue_
-        - > **1**: _red_
-        - > **2**: _yellow_
-    - **dataset**:
-        - > **id**: _100_
-        - > **title**: _Some title_
-
-- **The second sibling**:
-    - **attributes**:
-        - > **visible**: _true_
-    - **classes**:
-        - > **0**: _blue_
-        - > **1**: _red_
-        - > **2**: _yellow_
-    - **dataset**:
-        - > **id**: _100_
-        - > **title**: _Some title_
-
-Basically, the first sibling inherited extra options from the parent, and then, the second sibling by inheriting the first sibling ended up getting its options plus the options the first sibling inherited from the parent. And you can only imagine how this can be scaled into a more complex referencing cycle.
-
-If you're wondering why the indexes of the classes changed after the inheritance process, it's because they were sorted by Temme, and of course, if any duplicates are found would be eliminated.
-
+Temme also normalizes inherited arrays such as `classes` by removing duplicates and sorting values.
 
 ## Template to Template inheritance
 
-Much like the previous Object-to-Object inheritance, only between templates.
-
 ```js
-// Some random hierarchy object declaration.
 const hierarchy = {
-    templates: [
-        {
-            ref: 'temp-1',
-            classes: ['bold', 'dup', 'dup']
-        },
-        {
-            ref: 'temp-2',
-            classes: ['orange', 'dup']
-        }
-    ],
-    from: {
-        ref: 'temp-2'
+  templates: [
+    {
+      ref: "temp-1",
+      classes: ["bold", "dup", "dup"]
+    },
+    {
+      ref: "temp-2",
+      from: {
+        ref: "temp-1"
+      },
+      classes: ["orange", "dup"]
     }
-}
+  ],
+  from: {
+    ref: "temp-2"
+  }
+};
 ```
 
-Notice the duplicate in the classes options of both templates, that's for Temme to take care of.
-The following is the visualization of the hierarchy object on its primary state:
+Here:
 
-- **The first template**:
-    - **attributes**:
-    - **classes**:
-        - > **0**: _bold_
-        - > **1**: _dup_
-        - > **2**: _dup_
+- `temp-2` inherits from `temp-1`
+- the root hierarchy inherits from `temp-2`
+- duplicate class values are removed during normalization
 
-- **The second template**:
-    - **classes**:
-        - > **0**: _orange_
-        - > **1**: _dup_
-
-- **The hierarchy object**:
-    - > no options
-
-After Temme has done it's thing, this would be the result:
-
-- **The first template**:
-    - **attributes**:
-    - **classes**:
-        - > **0**: _bold_
-        - > **1**: _dup_
-
-- **The second template**:
-    - **classes**:
-        - > **0**: _bold_
-        - > **1**: _dup_
-        - > **2**: _orange_
-
-- **The hierarchy object**:
-    - **classes**:
-        - > **0**: _bold_
-        - > **1**: _dup_
-        - > **2**: _orange_
-
-As you can see, all duplicates removed, arrays sorted, and properly inherited.
-
+Templates can inherit from templates, but templates cannot reference non-template rendered objects.
 
 ## Inheritance range
 
-With Temme, not only can you inherited options blind-folded, but you can also specify what to inherit and what to ignore.
-Say you want to inherit only the _classes_ option and the _dataset_ option from a hierarchy object, and ignore everything else? Easy:
+Temme lets you control inheritance scope through `include` and `exclude`.
+
+### Include only specific options
 
 ```js
-// Some random hierarchy object declaration.
 const hierarchy = {
-    templates: [
-        {
-            ref: 'temp-1',
-            attributes: {
-                visible: true,
-                counter: 56
-            },
-            classes: ['some-class'],
-            dataset: { id: 814 }
-        }
-    ],
-    from: {
-        ref: 'temp-1',
-        include: ['classes', 'dataset']
+  templates: [
+    {
+      ref: "temp-1",
+      attributes: {
+        visible: true,
+        counter: 56
+      },
+      classes: ["some-class"],
+      dataset: { id: 814 }
     }
-}
+  ],
+  from: {
+    ref: "temp-1",
+    include: ["classes", "dataset"]
+  }
+};
 ```
 
-With that, only the _classes_ and _dataset_ options will be inherited and nothing else.
-Say you want to ignore just a select range of options? Just as easy:
+This inherits only `classes` and `dataset`.
+
+### Exclude specific options
 
 ```js
-// Some random hierarchy object declaration.
 const hierarchy = {
-    templates: [
-        {
-            ref: 'temp-1',
-            attributes: {
-                visible: true,
-                counter: 56
-            },
-            classes: ['some-class'],
-            dataset: { id: 814 }
-        }
-    ],
-    from: {
-        ref: 'temp-1',
-        exclude: ['dataset']
+  templates: [
+    {
+      ref: "temp-1",
+      attributes: {
+        visible: true,
+        counter: 56
+      },
+      classes: ["some-class"],
+      dataset: { id: 814 }
     }
-}
+  ],
+  from: {
+    ref: "temp-1",
+    exclude: ["dataset"]
+  }
+};
 ```
 
-With that, we basically inherited everything but the _dataset_ option.
-Keep in mind that you can only use either _include_ and _exclude_ and never both at the same time.
+This inherits everything except `dataset`.
 
+`include` and `exclude` are mutually exclusive and should not be used together.
 
 ## Children inheritance
 
-By default, inheriting the _childNodes_ option is disabled by Temme, but of course, if needed, it can easily be toggled ON.
-In addition to that, you can also specify whether the inherited children must come before or after the inheriting object's own children.
+Child inheritance is controlled through the `children` sub-option inside `from`.
 
 ```js
-// Some random hierarchy object declaration.
 const hierarchy = {
-    from: {
-        childNodes: [
-            {
-                ref: 'list',
-                name: 'ul',
-                childNodes: [
-                    {
-                        name: 'li'
-                    },
-                    {
-                        name: 'li'
-                    }
-                ]
-            },
-            {
-                from: {
-                    ref: 'list',
-                    children: {
-                        allow: true
-                    }
-                },
-                childNodes: [
-                    {
-                        name: 'span'
-                    }
-                ]
-            }
-        ]
+  childNodes: [
+    {
+      ref: "list",
+      name: "ul",
+      childNodes: [
+        { name: "li" },
+        { name: "li" }
+      ]
+    },
+    {
+      from: {
+        ref: "list",
+        children: {
+          allow: true
+        }
+      },
+      childNodes: [
+        {
+          name: "span"
+        }
+      ]
     }
+  ]
+};
+```
+
+When `children.allow` is `true`, the referenced node’s children are inherited as well.
+
+You can also control placement:
+
+```js
+from: {
+  ref: "list",
+  children: {
+    allow: true,
+    placement: "before"
+  }
 }
 ```
 
-With that, we allow children inheritance for a specific hierarchy object so that it can inherit all of the children of the hierarchy object it references. By default, they will be appended to the end of the referencing hierarchy object's own _childNodes_ option.
-To change that, simply utilize the _placement_ sub-option like the following.
+`placement` accepts:
 
-```js
-// Inside of the referencing object.
-from: {
-    ref: 'list',
-    children: {
-        allow: true,
-        // This controls how the inherited children are appened.
-        // It accepts either “before” or “after” and nothing else.
-        // It's by default set to “after”.
-        placement: 'before'
-    }
-},
-```
+- `"before"`
+- `"after"`
 
+The default is `"after"`.
 
 ## Inheritance mode
 
-Probably the most powerful feature as far as inheritance goes is controlling how options are inherited.
-Sometimes when inheriting a hierarchy object, Temme is had to deal with matching options from both sides, for example, the inheriting object already has a defined _id_ option and then receives another value from the referenced object due to inheritance, so which one of them is kept?
+Temme supports two inheritance modes:
 
-- **Append mode**: This is the default inheritance mode that tells Temme to:
-    - **If the option is of a primitive type (string, number, boolean)**: keep the original option intact and ignore the inheritance for that option.
-    - **If the option is of type array**: Concatenate both options together.
-    - **If the option is of type object**: Append-only the key/value pair that doesn't already exist in the inheriting object's targeted option.
+### Append mode
 
-- **Override mode**:
-    - **If the option is of a primitive type (string, number, boolean)**: Override the said option no matter what.
-    - **If the option is of type array**: Override the said option no matter what.
-    - **If the option is of type object**: Override the matching key-value pairs and append the non-matching ones.
+This is the default mode.
+
+- primitive values are preserved on the inheriting object when already present
+- arrays are merged
+- objects are appended without overwriting existing keys in the inheriting object
+
+### Override mode
+
+- primitive values are overwritten by the referenced object
+- arrays are replaced by the referenced value
+- objects overwrite matching keys and keep non-conflicting ones
+
+Example:
+
+```js
+const hierarchy = {
+  templates: [
+    {
+      ref: "base",
+      id: "main-id",
+      classes: ["one", "two"]
+    }
+  ],
+  from: {
+    ref: "base",
+    mode: "override"
+  }
+};
+```
+
+Use `append` when you want additive composition, and `override` when you want the referenced structure to take precedence.
+
+---
+
+# Summary
+
+**Temme** gives you a declarative, object-based way to generate HTML with JavaScript.
