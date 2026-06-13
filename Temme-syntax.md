@@ -1,37 +1,231 @@
 # Syntax
+
+Temme currently exposes a named-export API centered around the `parse` function.
+
+```ts
+parse(
+  hierarchy: object,
+  target: HTMLElement,
+  endCallback?: (hierarchy: Hierarchy) => void | Promise<void>,
+  nodeCallback?: (temmeId: string, hierarchy: Hierarchy) => void
+): Hierarchy;
+```
+
+In most cases, the minimal call you will use is:
+
+```ts
+parse(hierarchy, target);
+```
+
+You can also validate a hierarchy without rendering it:
+
+```ts
+validate(hierarchy): {
+  valid: boolean;
+  error: Error | null;
+};
+```
+
 ---
 
+## Import syntax
 
-Temme falls under one central function that accepts the input and forwards all of the internal parts to do their thing, and that would be by calling `Temme.parse`.
-
-```js
-Temme.parse(hierarchy: Object, target: HTMLElement, endCallback: (hierarchy: Hierarchy) => void, nodeCallback: (temmeId: string, hierarchy: Hierarchy) => void): Hierarchy;
-```
-
-The last two arguments `endCallback` and `nodeCallback` are optional and can be omitted, so the syntax you're probably going to be using the most is the following:
+### ESM
 
 ```js
-Temme.parse(hierarchy: Object, target: HTMLElement);
+import { parse, validate } from "@eoussama/temmejs";
 ```
 
+### CommonJS
 
-#### `hierarchy`
+```js
+const { parse, validate } = require("@eoussama/temmejs");
+```
 
-This is basically the blueprint of your HTML tree, which will eventually be parsed into valid HTML elements.
+---
 
+## `hierarchy`
 
-#### `target`
+The `hierarchy` argument is the blueprint for the HTML structure Temme will create.
 
-The HTML element that will host the parsed HTML tree, this should obviously be a valid HTML element itself, and can actually be modified by the hierarchy object as well.
+It is a plain JavaScript object that describes:
 
+- the element name
+- classes
+- attributes
+- dataset values
+- content
+- child nodes
+- templates
+- inheritance rules
 
-#### `endCallback`
+Temme validates and sanitizes this object before rendering. That means missing options are populated with defaults, arrays are normalized where needed, and invalid definitions will throw before rendering begins.
 
-The optional function that executes when the whole parsing process has finished, it also has accepts a single argument that represents the sanitized version of the input hierarchy. BVy sanitized, that means an object that follows the valid schema that Temme depends on that has all of the options and sub-options with default values pre-populated and all of the duplicates removed.
+Example:
 
+```js
+const hierarchy = {
+  name: "section",
+  classes: ["hero"],
+  childNodes: [
+    {
+      name: "h1",
+      content: {
+        value: "Welcome"
+      }
+    }
+  ]
+};
+```
 
-#### `nodeCallback`
+---
 
-The optional function that executes whenever a sub-hierarchy within the input hierarchy itself has been parsed into an HTML element, it also accepts two arguments, the first being the temmeId of the current node (those are ids assigned by Temme internally that helps the parsing process). The second argument is the sub-hierarchy object that has been parsed, fully sanitized.
+## `target`
 
-At the end of it all, a valid and fully sanitized hierarchy object is returned by `Temme.parse`.
+The `target` argument is the HTML element Temme renders into.
+
+It must be a valid `HTMLElement`.
+
+Temme uses this element as the rendering host for the parsed hierarchy tree. Depending on the hierarchy and inheritance rules, the target can also be affected during parsing because the root hierarchy is applied directly onto the target element itself.
+
+Example:
+
+```js
+const target = document.getElementById("app");
+parse(hierarchy, target);
+```
+
+If the provided value is not a valid HTML element, Temme throws an `InvalidTargetError`.
+
+---
+
+## `endCallback`
+
+`endCallback` is an optional function that runs after the full parsing process has completed.
+
+Signature:
+
+```ts
+(hierarchy: Hierarchy) => void | Promise<void>
+```
+
+It receives the fully sanitized hierarchy that Temme ended up using internally.
+
+That sanitized hierarchy includes:
+
+- default option values
+- normalized arrays
+- generated `temmeIds`
+- resolved structural preparation before final usage
+
+Example:
+
+```js
+parse(hierarchy, target, (result) => {
+  console.log("Finished parsing:", result);
+});
+```
+
+The current implementation also supports async end callbacks. If the callback returns a promise and that promise rejects, Temme logs a warning for the rejected async callback.
+
+---
+
+## `nodeCallback`
+
+`nodeCallback` is an optional function that runs each time a hierarchy node is parsed.
+
+Signature:
+
+```ts
+(temmeId: string, hierarchy: Hierarchy) => void
+```
+
+It receives:
+
+- `temmeId`: the internal Temme ID of the current parsed node
+- `hierarchy`: the sanitized hierarchy object for that node
+
+This is useful when you want to observe parsing progress, debug rendering, or perform per-node side effects.
+
+Example:
+
+```js
+parse(hierarchy, target, undefined, (temmeId, node) => {
+  console.log("Parsed node:", temmeId, node);
+});
+```
+
+---
+
+## Return value
+
+`parse(...)` returns the fully sanitized hierarchy object after validation, sanitization, inheritance resolution, and rendering preparation.
+
+Example:
+
+```js
+const result = parse(hierarchy, target);
+console.log(result);
+```
+
+This returned value is useful if you want access to the normalized hierarchy Temme actually worked with.
+
+---
+
+## Full example
+
+```js
+import { parse } from "@eoussama/temmejs";
+
+const target = document.getElementById("app");
+
+const hierarchy = {
+  name: "main",
+  classes: ["container"],
+  childNodes: [
+    {
+      name: "h1",
+      content: {
+        value: "Temme"
+      }
+    },
+    {
+      name: "p",
+      content: {
+        value: "From JSON to HTML."
+      }
+    }
+  ]
+};
+
+const result = parse(
+  hierarchy,
+  target,
+  (sanitizedHierarchy) => {
+    console.log("Finished:", sanitizedHierarchy);
+  },
+  (temmeId, nodeHierarchy) => {
+    console.log("Node parsed:", temmeId, nodeHierarchy);
+  }
+);
+
+console.log(result);
+```
+
+---
+
+## Summary
+
+The current Temme syntax is based on named exports rather than a global `Temme.parse(...)` API.
+
+For rendering, the primary entry point is:
+
+```ts
+parse(hierarchy, target, endCallback?, nodeCallback?)
+```
+
+And for pre-validation without rendering:
+
+```ts
+validate(hierarchy)
+```
