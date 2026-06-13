@@ -1,154 +1,191 @@
 # Usage
+
+After installing Temme, usage is straightforward: describe the HTML structure you want as a JavaScript object, then pass that hierarchy to `parse(...)` along with a target HTML element.
+
+Temme will validate the hierarchy, fill in missing defaults, resolve inheritance and references, and render the result into the target.
+
 ---
 
+## Browser example
 
-Like any other library, **Temme** is just as shy and needs to be invited to your project first.
-After adding Temme to your project, simply visualize an HTML skeleton in your head and describe it as a javascript object.
-
-
-### Example for the browser
-
-Let's take the following HTML snippet as a starting point:
+Start with a host element:
 
 ```html
-<!-- The element we want to append the skeleton to. -->
 <div id="target"></div>
 ```
 
-Say, we want to output the same as Emmet would if given the following instructions: `(h1.heading-1.bold>({Interesting title.}))+(hr)+(div.container>(p{Some random text}))+hr`
-
-Theoretically, that should output the following HTML skeleton:
+Suppose you want to generate the equivalent of this HTML structure:
 
 ```html
 <h1 class="heading-1 bold">Interesting title.</h1>
 <hr>
 <div class="container">
-    <p>Some random text</p>
+  <p>Some random text.</p>
 </div>
 <hr>
 ```
 
-**Temme**'s equivalence of that would be:
+With Temme, the hierarchy object would look like this:
 
 ```js
-{
-    childNodes: [
+const hierarchy = {
+  childNodes: [
+    {
+      name: "h1",
+      classes: ["heading-1", "bold"],
+      content: {
+        value: "Interesting title."
+      }
+    },
+    {
+      name: "hr"
+    },
+    {
+      name: "div",
+      classes: ["container"],
+      childNodes: [
         {
-            name: 'h1',
-            classes: ['heading-1', 'bold'],
-            content: {
-                value: 'Interesting title.'
-            }
-        },
-        {
-            name: 'hr'
-        },
-        {
-            name: 'div',
-            classes: ['container'],
-            childNodes: [
-                {
-                    name: 'p',
-                    content: {
-                        value: 'Some random text.'
-                    }
-                }
-            ]
-        },
-        {
-            name: 'hr'
+          name: "p",
+          content: {
+            value: "Some random text."
+          }
         }
-    ]
-}
+      ]
+    },
+    {
+      name: "hr"
+    }
+  ]
+};
 ```
 
-Now that you've managed to describe the skeleton as a javascript object, simply tell **Temme** to do its thing.
+Then render it:
 
 ```js
-const
-    // The element that's going to host the skeleton.
-    target = document.getElementById('target'),
+import { parse } from "@eoussama/temmejs";
 
-    // The javascript object describing the skeleton.
-    hierarchy = {
-        childNodes: [
-            {
-                name: 'h1',
-                classes: ['heading-1', 'bold'],
-                content: {
-                    value: 'Interesting title.'
-                }
-            },
-            {
-                name: 'hr'
-            },
-            {
-                name: 'div',
-                classes: ['container'],
-                childNodes: [
-                    {
-                        name: 'p',
-                        content: {
-                            value: 'Some random text.'
-                        }
-                    }
-                ]
-            },
-            {
-                name: 'hr'
-            }
-        ]
-    };
+const target = document.getElementById("target");
 
-// Temme, go for it.
-Temme.parse(hierarchy, target);
+parse(hierarchy, target);
 ```
 
-And simply, just like that, the resulting HTML is the following:
+The resulting DOM becomes:
 
 ```html
 <div id="target">
-    <h1 class="heading-1 bold">Interesting title.</h1>
-    <hr>
-    <div class="container">
-        <p>Some random text</p>
-    </div>
-    <hr>
-<div>
+  <h1 class="bold heading-1">Interesting title.</h1>
+  <hr>
+  <div class="container">
+    <p>Some random text.</p>
+  </div>
+  <hr>
+</div>
 ```
 
-For more examples, have a look at [this sandbox file](https://github.com/EOussama/temmejs/blob/master/tests/sandbox/index.html) and [this HTML example](https://github.com/EOussama/temmejs/blob/master/examples/index.html).
+Note that Temme normalizes some values during parsing, such as sorting class arrays and filling in defaults.
 
+---
 
-### Example for a node environment.
+## CommonJS / Node-style import example
 
-Example of a node environment.
-As simple and straightforward as we saw on the browser's side of things, the only difference is how we access Temme, and that's by requiring it.
+If you are using CommonJS:
 
 ```js
-// es5
-var Temme = require('path/to/temme');
+const { parse } = require("@eoussama/temmejs");
+```
 
-// es6
-import Temme from 'path/to/temme';
+If you are using ESM:
 
-// As for the usages, it remains just as in the browser.
+```js
+import { parse } from "@eoussama/temmejs";
+```
 
-// The host element.
-var target = document.createEelement('div');
+Usage stays the same after import:
 
-// The hierarchy.
-var hierarchy = {
-    classes: ['red']
-}
+```js
+const target = document.createElement("div");
 
-// Telling Temme to do its thing.
+const hierarchy = {
+  classes: ["red"]
+};
+
 try {
-
-    Temme.parse(hierarchy, target);
+  parse(hierarchy, target);
 }
 catch (e) {
-
-    console.error(e.name, e.message);
+  console.error(e.name, e.message);
 }
 ```
+
+---
+
+## Using callbacks
+
+Temme also supports optional callbacks for end-of-parse handling and per-node observation.
+
+```js
+import { parse } from "@eoussama/temmejs";
+
+const target = document.getElementById("target");
+
+const hierarchy = {
+  childNodes: [
+    {
+      name: "h1",
+      content: {
+        value: "Hello"
+      }
+    }
+  ]
+};
+
+parse(
+  hierarchy,
+  target,
+  (sanitizedHierarchy) => {
+    console.log("Finished parsing:", sanitizedHierarchy);
+  },
+  (temmeId, nodeHierarchy) => {
+    console.log("Parsed node:", temmeId, nodeHierarchy);
+  }
+);
+```
+
+---
+
+## Validation before parsing
+
+If you want to validate a hierarchy before rendering it, use `validate(...)`:
+
+```js
+import { parse, validate } from "@eoussama/temmejs";
+
+const result = validate({
+  name: "section",
+  classes: ["hero"]
+});
+
+if (result.valid) {
+  parse(
+    {
+      name: "section",
+      classes: ["hero"]
+    },
+    document.getElementById("target")
+  );
+}
+else {
+  console.error(result.error);
+}
+```
+
+---
+
+## More examples
+
+For concrete project examples, refer to the repository files:
+
+- `examples/index.html`
+- `tests/sandbox/index.html`
+
+These are the most relevant in-repo examples for experimenting with Temme in a browser context.
