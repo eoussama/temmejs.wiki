@@ -1,18 +1,35 @@
 # Testing
----
 
+Temme uses **Jest** for its automated test suite.
 
-Temme uses the `jest` library for unit testing, a set of ready and testable unit tests are available and can be run via the following npm script:
+You can run the tests with:
 
 ```bash
-npm run test
+pnpm test
 ```
 
-or
+If you prefer npm, the equivalent is:
 
 ```bash
 npm test
 ```
 
-That run tests on the most met use cases of **Temme** for what includes parsing, referencing and validation.
-A sandbox environment can also be made use of [here](https://github.com/EOussama/temmejs/tree/master/tests/sandbox).
+The current test suite covers the core parts of the library, including:
+
+- parsing
+- references and inheritance behavior
+- validation
+- API coverage expectations
+
+In this repository, the main test files are:
+
+- `tests/temme.test.js`
+- `tests/references.test.js`
+- `tests/validation.test.js`
+- `tests/coverage.test.js`
+
+A local sandbox is also available for manual experimentation and quick browser testing:
+
+- `tests/sandbox/index.html`
+
+The sandbox is useful when you want to inspect rendered output manually or try hierarchy changes outside the automated test suite.
