@@ -1,45 +1,59 @@
 # Installation
----
 
+There are several ways to get **Temme**, depending on how you want to use it.
 
-There are several ways to get Temme:
+## Package manager
 
-### Package manager
-
-You can obviously install it via a package manager.
+The current published package name is scoped, so install it like this:
 
 ```bash
 # Using npm
-npm install temmejs
+npm install @eoussama/temmejs
 
-# Using bower
-bower install temmejs --save
+# Using pnpm
+pnpm add @eoussama/temmejs
 
 # Using yarn
-yarn add temmejs
+yarn add @eoussama/temmejs
 ```
 
-### CDN
+Bower is not part of the current supported workflow.
 
-You can also go the old-school-cool way and use a CDN.
+## CDN
 
-```bash
-https://cdn.jsdelivr.net/npm/temmejs@latest/dist/temme.min.js
+Temme can also be consumed in the browser through a CDN if you target a browser-ready build.
+
+For package details and version targeting, refer to jsDelivr:
+
+- `https://www.jsdelivr.com/package/npm/@eoussama/temmejs`
+
+If you are using this repository directly, the browser-ready bundle used by the docs is generated locally at:
+
+```text
+docs/assets/js/lib/temme.js
 ```
 
-[Visit this page for targeting a specific version of Temme via jsDelivr](https://www.jsdelivr.com/package/npm/temmejs).
+## Manual download
 
-### Manual download
+If you prefer downloading artifacts manually, use the GitHub releases pages:
 
-If you want it the real old school way, you can manually download the [the latest version of Temme from here](https://github.com/EOussama/temmejs/releases/latest/).
-Or refer to [this link](https://github.com/EOussama/temmejs/releases/) for targeting a specific version.
+- latest release: `https://github.com/EOussama/temmejs/releases/latest`
+- all releases: `https://github.com/EOussama/temmejs/releases`
 
-### Build it yourself.
+## Build it yourself
 
-If you're the proud nerd you are and would rather build your tools yourself, simply clone this repository:
+If you want to build Temme yourself, clone the repository and install dependencies:
 
 ```bash
 git clone https://github.com/EOussama/temmejs.git
+cd temmejs
+pnpm install
 ```
 
-And follow the steps [documented here](https://github.com/EOussama/temmejs/wiki/Temme-build) on how to successfully build Temme.
+Then run:
+
+```bash
+pnpm prod
+```
+
+This will build the package outputs and generate the browser-ready docs bundle.
