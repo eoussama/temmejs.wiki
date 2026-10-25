@@ -62,7 +62,7 @@ const hierarchy = {
 Then render it:
 
 ```js
-import { parse } from "@eoussama/temmejs";
+import { parse } from "temmejs";
 
 const target = document.getElementById("target");
 
@@ -86,21 +86,42 @@ Note that Temme normalizes some values during parsing, such as sorting class arr
 
 ---
 
+## Script tag example
+
+Without a bundler, load the IIFE build, which exposes a `Temme` global:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/temmejs/dist/temme.iife.js"></script>
+<script>
+  Temme.parse(hierarchy, document.getElementById("target"));
+</script>
+```
+
+Or import the self-contained browser build from a module script:
+
+```html
+<script type="module">
+  import { parse } from "https://cdn.jsdelivr.net/npm/temmejs/dist/temme.browser.mjs";
+</script>
+```
+
+---
+
 ## CommonJS / Node-style import example
 
 If you are using CommonJS:
 
 ```js
-const { parse } = require("@eoussama/temmejs");
+const { parse } = require("temmejs");
 ```
 
 If you are using ESM:
 
 ```js
-import { parse } from "@eoussama/temmejs";
+import { parse } from "temmejs";
 ```
 
-Usage stays the same after import:
+In Node.js, Temme needs a DOM implementation such as happy-dom or jsdom to create the target element. Usage stays the same after import:
 
 ```js
 const target = document.createElement("div");
@@ -124,7 +145,7 @@ catch (e) {
 Temme also supports optional callbacks for end-of-parse handling and per-node observation.
 
 ```js
-import { parse } from "@eoussama/temmejs";
+import { parse } from "temmejs";
 
 const target = document.getElementById("target");
 
@@ -158,7 +179,7 @@ parse(
 If you want to validate a hierarchy before rendering it, use `validate(...)`:
 
 ```js
-import { parse, validate } from "@eoussama/temmejs";
+import { parse, validate } from "temmejs";
 
 const result = validate({
   name: "section",
@@ -181,11 +202,12 @@ else {
 
 ---
 
+## Parsing the returned hierarchy again
+
+`parse` completes the hierarchy object in place and returns it. Parsing that object again renders the same tree: inheritance is applied once per object, so appended content isn't appended twice. Children added to it later are completed and resolved on the next parse.
+
+---
+
 ## More examples
 
-For concrete project examples, refer to the repository files:
-
-- `examples/index.html`
-- `tests/sandbox/index.html`
-
-These are the most relevant in-repo examples for experimenting with Temme in a browser context.
+For a concrete project example, refer to `examples/index.html` in the repository, and to the [documentation website](https://eoussama.github.io/temmejs/), which is itself generated with Temme.

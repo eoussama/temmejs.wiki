@@ -1,141 +1,15 @@
-# Description
-
-**Temme** (Emmet in reverse) is a lightweight JavaScript library for generating and composing HTML structures from plain JavaScript objects.
-
-Instead of writing imperative DOM manipulation code or injecting raw HTML strings, you describe your UI as a hierarchy object and let **Temme** turn it into real DOM nodes. The library is especially useful when you want a clean, data-driven way to create markup, reuse structure, and compose elements programmatically.
-
-Temme currently exposes a modern named-export API:
-
-- `parse(hierarchy, target, endCallback?, nodeCallback?)`
-- `validate(hierarchy)`
-
-It also supports advanced composition features such as templates, references, inheritance, include/exclude ranges, and controlled child inheritance.
-
----
-
-# How does it work?
-
-With **Temme**, building DOM trees is done by describing elements as JavaScript objects.
-
-A hierarchy can define things like:
-
-- element name
-- id
-- classes
-- attributes
-- dataset values
-- content
-- child nodes
-- reusable templates
-- inheritance from other nodes or templates
-
-Once the hierarchy is defined, you pass it to `parse(...)` along with a target HTML element. Temme validates the structure, sanitizes it, resolves references and inheritance rules, and finally renders the resulting DOM tree into the target.
-
-In practice, this means you can model complex HTML structures in a way that is:
-
-- readable
-- composable
-- reusable
-- easy to serialize as JSON
-
-In fact, the documentation website itself is generated with **Temme**.
-
----
-
-# Advantages
-
-You might ask: why use this instead of plain DOM APIs or Emmet-style shorthand?
-
-## 1. Structured, data-first authoring
-
-While **Emmet** is optimized for fast shorthand expansion, **Temme** is optimized for working with structured JavaScript data. That makes it a better fit for programmatic DOM generation.
-
-## 2. Cleaner than manual DOM manipulation
-
-Temme removes a lot of repetitive low-level DOM code such as:
-
-- repeated `document.createElement(...)`
-- repeated `appendChild(...)`
-- repetitive attribute and class assignment
-- manual nesting logic
-
-## 3. Safer and clearer than raw HTML injection
-
-For many use cases, describing content as objects is easier to read and maintain than assembling large HTML strings manually.
-
-## 4. Reuse through templates and references
-
-Temme supports reusable templates and inheritance rules, which makes it easier to share structure and styling across multiple nodes without duplicating configuration.
-
-## 5. JSON-friendly
-
-Because Temme works with plain object hierarchies, its structures can be serialized to and from JSON easily. This makes it useful for configuration-driven rendering and data-based UI generation workflows.
-
-## 6. Validation support
-
-The current version includes `validate(hierarchy)`, which lets you check whether a hierarchy is valid before rendering it.
-
----
-
-# Current API
-
-```ts
-parse(
-  hierarchy: object,
-  target: HTMLElement,
-  endCallback?: (hierarchy: Hierarchy) => void | Promise<void>,
-  nodeCallback?: (temmeId: string, hierarchy: Hierarchy) => void
-): object;
-
-validate(hierarchy: object): {
-  valid: boolean;
-  error: Error | null;
-};
-```
-
----
-
-# Build
-
-Building Temme locally is straightforward. Run:
-
-```bash
-pnpm prod
-```
-
-That command will:
-
-- remove previous build artifacts from `dist` and `build`
-- build the distributable package with `tsup`
-- generate the browser-ready documentation bundle at `docs/assets/js/lib/temme.js`
-
-## Available scripts
-
-| Command          | Description |
-|------------------|-------------|
-| `pnpm clean`     | Deletes the `dist` and `build` folders. |
-| `pnpm build`     | Builds the package outputs into `dist` using `tsup`. |
-| `pnpm dev`       | Runs `tsup` in watch mode for development. |
-| `pnpm build:docs`| Builds the browser bundle used by the docs website. |
-| `pnpm prod`      | Runs `clean`, `build`, and `build:docs`. |
-| `pnpm test`      | Runs the unit test suite. |
-| `pnpm typecheck` | Runs TypeScript type checking without emitting files. |
-| `pnpm lint`      | Runs the linter. |
-| `pnpm lint:fix`  | Runs the linter and applies automatic fixes where possible. |
-
----
-
 # Inheritance
 
 ## Description
 
 Inheritance is one of Temme’s main composition features. It allows one hierarchy object to reuse options from another object or template so you can reduce duplication and keep your hierarchy definitions concise.
 
-Temme supports three inheritance patterns:
+Temme supports four inheritance patterns:
 
 - **Object to Object**: a rendered hierarchy object inherits from another rendered hierarchy object in a valid scope.
 - **Object to Template**: a rendered hierarchy object inherits from a template.
 - **Template to Template**: a template inherits from another template.
+- **Outer element**: an object or a template inherits from an element already in the page, with `@` followed by a CSS selector.
 
 Templates are never rendered directly, which makes them ideal for reusable presets and shared definitions.
 
@@ -243,6 +117,53 @@ Here:
 
 Templates can inherit from templates, but templates cannot reference non-template rendered objects.
 
+## Outer element inheritance
+
+`from.ref` values starting with `@` reference an element outside the hierarchy, found with a CSS selector in the target's document:
+
+```html
+<nav id="menu" class="dark" aria-label="Main">Links</nav>
+```
+
+```js
+const hierarchy = {
+  childNodes: [
+    {
+      name: "nav",
+      from: {
+        ref: "@#menu",
+        exclude: ["id"]
+      }
+    }
+  ]
+};
+```
+
+The new `nav` inherits the classes, attributes, dataset and content (as HTML) of `#menu`. `include` and `exclude` work as usual, but the tag name and the child nodes are never read from the page. If no element matches, Temme throws an `InvalidReferenceOptionValueError`.
+
+## Resolution order and scope
+
+References are resolved in dependency order, whatever the declaration order: if `a` inherits from `b` and `b` inherits from `c`, `b` first inherits from `c`, then `a` inherits the result.
+
+```js
+const hierarchy = {
+  childNodes: [
+    { name: "i", from: { ref: "b" } },
+    { ref: "b", from: { ref: "c" } },
+    { ref: "c", classes: ["shared"] }
+  ]
+};
+// All three elements end up with the "shared" class.
+```
+
+Some references are rejected:
+
+- a reference to an object nested deeper than the referencing one throws a `ReferenceOutOfScopeError` (templates count as being at the depth of the object that declares them)
+- circular inheritance, such as `a` inheriting from `b` inheriting from `a`, throws a `CircularReferenceError`; so does inheriting the children of an ancestor, which would include the object itself
+- a template referencing a rendered object throws an `InvalidTemplateReferencingError`
+
+Inherited values are copies, so changing one object never changes another.
+
 ## Inheritance range
 
 Temme lets you control inheritance scope through `include` and `exclude`.
@@ -295,7 +216,7 @@ const hierarchy = {
 
 This inherits everything except `dataset`.
 
-`include` and `exclude` are mutually exclusive and should not be used together.
+`include` and `exclude` can't both restrict inheritance: giving both with entries throws an `InvalidReferencingOptionError`.
 
 ## Children inheritance
 
@@ -329,7 +250,7 @@ const hierarchy = {
 };
 ```
 
-When `children.allow` is `true`, the referenced node’s children are inherited as well.
+When `children.allow` is `true`, the referenced node’s children are inherited as well. The inherited children are copies of the fully resolved originals, without their `ref`, so they never shadow the originals.
 
 You can also control placement:
 
@@ -358,15 +279,18 @@ Temme supports two inheritance modes:
 
 This is the default mode.
 
-- primitive values are preserved on the inheriting object when already present
-- arrays are merged
-- objects are appended without overwriting existing keys in the inheriting object
+- the tag name and an existing id are preserved
+- classes are merged
+- attributes and dataset entries are added without overwriting existing keys
+- content is appended after the existing content, separated by a space (an empty content simply takes the inherited one)
+- children are added before or after the existing ones, when allowed
 
 ### Override mode
 
-- primitive values are overwritten by the referenced object
-- arrays are replaced by the referenced value
-- objects overwrite matching keys and keep non-conflicting ones
+- the tag name, the id and the content are replaced
+- classes are replaced
+- attributes and dataset entries overwrite matching keys and keep the others
+- children are replaced, when allowed
 
 Example:
 

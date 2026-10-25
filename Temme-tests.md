@@ -1,35 +1,41 @@
 # Testing
 
-Temme uses **Jest** for its automated test suite.
+Temme is tested at several levels. All of them run in CI, on Node.js 24 and 26.
 
-You can run the tests with:
+| Command              | Suite                                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm test`          | Unit and integration tests with [Vitest](https://vitest.dev) and happy-dom, with coverage |
+| `pnpm test:smoke`    | Smoke tests against the built `dist/` (run `pnpm build` first)                            |
+| `pnpm test:e2e`      | End-to-end tests in Chromium with [Playwright](https://playwright.dev)                    |
+| `pnpm test:mutation` | Mutation tests with [Stryker](https://stryker-mutator.io)                                 |
+| `pnpm check`         | Everything, the way CI runs it                                                            |
 
-```bash
-pnpm test
-```
+## Unit and integration tests
 
-If you prefer npm, the equivalent is:
+- `tests/unit/` holds one test file per source module.
+- `tests/integration/` exercises the public API: rendering, inheritance, validation, references, and one regression test per fixed bug.
 
-```bash
-npm test
-```
+`pnpm test` fails below **100%** statement, branch, function or line coverage. The HTML report is written to `coverage/`.
 
-The current test suite covers the core parts of the library, including:
+## Smoke tests
 
-- parsing
-- references and inheritance behavior
-- validation
-- API coverage expectations
+`tests/smoke/` checks what gets published:
 
-In this repository, the main test files are:
+- every format (ESM, CommonJS, browser ESM, UMD as a global, CommonJS and AMD module, IIFE) loads in plain Node.js and works
+- the type declarations type-check for ESM and CommonJS consumers
+- tree-shaking: an unused import bundles to nothing, and `validate` alone leaves the rendering code out
+- the files `pnpm pack` would publish
 
-- `tests/temme.test.js`
-- `tests/references.test.js`
-- `tests/validation.test.js`
-- `tests/coverage.test.js`
+## End-to-end tests
 
-A local sandbox is also available for manual experimentation and quick browser testing:
+`tests/e2e/` serves the repository with a small static server and drives Chromium through:
 
-- `tests/sandbox/index.html`
+- the documentation website (`pnpm build:site` first): it's fully rendered by Temme, with highlighted snippets and no errors
+- `examples/index.html`
+- the script tag builds, cross-frame targets and outer element references
 
-The sandbox is useful when you want to inspect rendered output manually or try hierarchy changes outside the automated test suite.
+The first run needs the browser: `pnpm exec playwright install chromium`.
+
+## Mutation tests
+
+Stryker mutates the source and checks that the tests catch every change. The run fails below a **95%** mutation score; the suite currently scores 100%. The report is written to `reports/mutation/index.html`.

@@ -1,31 +1,47 @@
 # Build
 
-Building Temme locally is straightforward. Run:
+## Requirements
+
+- Node.js 24 or later
+- pnpm 12 (the repository refuses npm and yarn)
 
 ```bash
-pnpm prod
+git clone https://github.com/eoussama/temmejs.git
+cd temmejs
+pnpm install
+pnpm build
 ```
 
-That command will:
-
-- remove previous build artifacts from `dist` and `build`
-- build the distributable package with `tsup`
-- generate the browser-ready documentation bundle at `docs/assets/js/lib/temme.js`
+`pnpm build` builds every distribution format into `dist/` with [tsdown](https://tsdown.dev), then checks the package with publint and Are the Types Wrong.
 
 ## Available scripts
 
-| Command          | Description |
-|------------------|-------------|
-| `pnpm clean`     | Deletes the `dist` and `build` folders. |
-| `pnpm build`     | Builds the package outputs into `dist` using `tsup`. |
-| `pnpm dev`       | Runs `tsup` in watch mode for development. |
-| `pnpm build:docs`| Builds the browser bundle used by the docs website. |
-| `pnpm prod`      | Runs `clean`, `build`, and `build:docs`. |
-| `pnpm test`      | Runs the unit test suite. |
-| `pnpm typecheck` | Runs TypeScript type checking without emitting files. |
-| `pnpm lint`      | Runs the linter. |
-| `pnpm lint:fix`  | Runs the linter and applies automatic fixes where possible. |
+| Command              | Description                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm build`         | Builds ESM, CommonJS, browser ESM, UMD and IIFE bundles and their types into `dist/`. |
+| `pnpm dev`           | Rebuilds on change.                                                                 |
+| `pnpm build:site`    | Assembles the documentation website (`docs/` and the browser build) into `_site/`.  |
+| `pnpm typecheck`     | Type checks with the TypeScript 7 native compiler.                                  |
+| `pnpm lint`          | Lints with `@eoussama/dx`; `pnpm lint:fix` applies automatic fixes.                 |
+| `pnpm test`          | Runs the unit and integration tests with coverage.                                  |
+| `pnpm test:smoke`    | Tests the built package.                                                            |
+| `pnpm test:e2e`      | Runs the browser end-to-end tests.                                                  |
+| `pnpm test:mutation` | Runs the mutation tests.                                                            |
+| `pnpm check`         | Runs everything above, plus `pnpm audit`, the way CI does.                          |
 
-# Summary
+More about the test suites in [Tests](Temme-tests).
 
-**Temme** gives you a declarative, object-based way to generate HTML with JavaScript.
+## Documentation website
+
+The website is built from `docs/` and deployed to GitHub Pages by the `Pages` workflow on every push to `master`. To preview it locally:
+
+```bash
+pnpm build
+pnpm build:site
+```
+
+Then serve `_site/` with any static file server.
+
+## Releases
+
+Publishing a GitHub release from a tag (e.g. `v1.0.8`, matching the `package.json` version) runs the `Publish` workflow, which checks, builds and publishes the package to npm (with provenance) and to GitHub Packages.

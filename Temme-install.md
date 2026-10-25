@@ -4,56 +4,68 @@ There are several ways to get **Temme**, depending on how you want to use it.
 
 ## Package manager
 
-The current published package name is scoped, so install it like this:
+Temme is published on npm as `temmejs`:
 
 ```bash
-# Using npm
-npm install @eoussama/temmejs
-
 # Using pnpm
-pnpm add @eoussama/temmejs
+pnpm add temmejs
+
+# Using npm
+npm install temmejs
 
 # Using yarn
-yarn add @eoussama/temmejs
+yarn add temmejs
 ```
 
-Bower is not part of the current supported workflow.
+It is also published to GitHub Packages as `@eoussama/temmejs`. To install it from there, point the `@eoussama` scope at GitHub's registry in your `.npmrc`, with a token that can read packages:
+
+```ini
+@eoussama:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```bash
+pnpm add @eoussama/temmejs
+```
+
+## Distribution formats
+
+Every release ships the following builds in `dist/`:
+
+| File                     | Format           | Use it for                                                    |
+| ------------------------ | ---------------- | ------------------------------------------------------------- |
+| `dist/temme.mjs`         | ES module        | Bundlers and Node.js `import` (with `temme.d.mts` types)      |
+| `dist/temme.cjs`         | CommonJS         | Node.js `require` (with `temme.d.cts` types)                  |
+| `dist/temme.browser.mjs` | ES module (min)  | `<script type="module">` from a CDN, with no dependencies     |
+| `dist/temme.umd.js`      | UMD (min)        | AMD, CommonJS or the `Temme` global; the CDN default          |
+| `dist/temme.iife.js`     | IIFE (min)       | A classic `<script>` tag exposing the `Temme` global          |
+
+Package managers and bundlers pick the right one automatically through the package's `exports`.
 
 ## CDN
 
-Temme can also be consumed in the browser through a CDN if you target a browser-ready build.
+Temme can be loaded straight from a CDN such as jsDelivr or unpkg:
 
-For package details and version targeting, refer to jsDelivr:
-
-- `https://www.jsdelivr.com/package/npm/@eoussama/temmejs`
-
-If you are using this repository directly, the browser-ready bundle used by the docs is generated locally at:
-
-```text
-docs/assets/js/lib/temme.js
+```html
+<!-- Exposes the `Temme` global. -->
+<script src="https://cdn.jsdelivr.net/npm/temmejs/dist/temme.iife.js"></script>
 ```
+
+```html
+<script type="module">
+  import { parse } from "https://cdn.jsdelivr.net/npm/temmejs/dist/temme.browser.mjs";
+</script>
+```
+
+Pin a version in production, e.g. `https://cdn.jsdelivr.net/npm/temmejs@1.0.8/dist/temme.iife.js`.
 
 ## Manual download
 
-If you prefer downloading artifacts manually, use the GitHub releases pages:
+The builds are attached to the npm package; the GitHub releases list every version:
 
-- latest release: `https://github.com/EOussama/temmejs/releases/latest`
-- all releases: `https://github.com/EOussama/temmejs/releases`
+- latest release: `https://github.com/eoussama/temmejs/releases/latest`
+- all releases: `https://github.com/eoussama/temmejs/releases`
 
 ## Build it yourself
 
-If you want to build Temme yourself, clone the repository and install dependencies:
-
-```bash
-git clone https://github.com/EOussama/temmejs.git
-cd temmejs
-pnpm install
-```
-
-Then run:
-
-```bash
-pnpm prod
-```
-
-This will build the package outputs and generate the browser-ready docs bundle.
+See [Build](Temme-build).

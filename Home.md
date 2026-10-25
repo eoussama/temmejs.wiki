@@ -73,7 +73,11 @@ Because Temme works with plain object hierarchies, its structures can be seriali
 
 ## 6. Validation support
 
-The current version includes `validate(hierarchy)`, which lets you check whether a hierarchy is valid before rendering it.
+`validate(hierarchy)` runs every check `parse` runs (options, templates, references, scopes and circular inheritance) without rendering or modifying anything.
+
+## 7. Small and tree-shakeable
+
+Temme ships ES module, CommonJS, UMD and IIFE builds. The browser builds are about 4 kB gzipped, and bundlers drop whatever you don't import.
 
 ---
 
@@ -85,13 +89,15 @@ parse(
   target: HTMLElement,
   endCallback?: (hierarchy: Hierarchy) => void | Promise<void>,
   nodeCallback?: (temmeId: string, hierarchy: Hierarchy) => void
-): object;
+): Hierarchy;
 
 validate(hierarchy: object): {
   valid: boolean;
-  error: Error | null;
+  error: unknown; // `null` when valid
 };
 ```
+
+Every error Temme throws is exported too (`InvalidTargetError`, `InvalidReferenceError`, `CircularReferenceError`, …), all extending `TemmyError`, along with TypeScript types such as `Hierarchy` and `HierarchyInput`.
 
 ---
 

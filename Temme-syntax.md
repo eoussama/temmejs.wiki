@@ -1,6 +1,6 @@
 # Syntax
 
-Temme currently exposes a named-export API centered around the `parse` function.
+Temme exposes a named-export API centered around the `parse` function.
 
 ```ts
 parse(
@@ -22,9 +22,11 @@ You can also validate a hierarchy without rendering it:
 ```ts
 validate(hierarchy): {
   valid: boolean;
-  error: Error | null;
+  error: unknown; // `null` when valid
 };
 ```
+
+`validate` runs every check `parse` runs (options, templates, references, scopes and circular inheritance) on a copy of the hierarchy, without rendering it.
 
 ---
 
@@ -33,13 +35,22 @@ validate(hierarchy): {
 ### ESM
 
 ```js
-import { parse, validate } from "@eoussama/temmejs";
+import { parse, validate } from "temmejs";
 ```
 
 ### CommonJS
 
 ```js
-const { parse, validate } = require("@eoussama/temmejs");
+const { parse, validate } = require("temmejs");
+```
+
+### Script tag
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/temmejs/dist/temme.iife.js"></script>
+<script>
+  Temme.parse(hierarchy, target);
+</script>
 ```
 
 ---
@@ -59,7 +70,7 @@ It is a plain JavaScript object that describes:
 - templates
 - inheritance rules
 
-Temme validates and sanitizes this object before rendering. That means missing options are populated with defaults, arrays are normalized where needed, and invalid definitions will throw before rendering begins.
+Temme validates and sanitizes this object before rendering. That means missing options are populated with defaults, arrays are normalized where needed, and invalid definitions will throw before rendering begins. In TypeScript, annotate it with the exported `HierarchyInput` type to have it checked as you write it.
 
 Example:
 
@@ -84,7 +95,7 @@ const hierarchy = {
 
 The `target` argument is the HTML element Temme renders into.
 
-It must be a valid `HTMLElement`.
+It must be a valid `HTMLElement`, including one from another frame.
 
 Temme uses this element as the rendering host for the parsed hierarchy tree. Depending on the hierarchy and inheritance rules, the target can also be affected during parsing because the root hierarchy is applied directly onto the target element itself.
 
@@ -96,6 +107,8 @@ parse(hierarchy, target);
 ```
 
 If the provided value is not a valid HTML element, Temme throws an `InvalidTargetError`.
+
+Temme's own errors all extend `TemmyError` and their messages are prefixed with `[Temme]: `. Errors thrown by your callbacks are re-thrown untouched.
 
 ---
 
@@ -159,7 +172,7 @@ parse(hierarchy, target, undefined, (temmeId, node) => {
 
 ## Return value
 
-`parse(...)` returns the fully sanitized hierarchy object after validation, sanitization, inheritance resolution, and rendering preparation.
+`parse(...)` returns the hierarchy object itself, completed in place: defaults, inherited values and `temmeIds` included. Parsing the returned object again renders the same tree.
 
 Example:
 
@@ -175,7 +188,7 @@ This returned value is useful if you want access to the normalized hierarchy Tem
 ## Full example
 
 ```js
-import { parse } from "@eoussama/temmejs";
+import { parse } from "temmejs";
 
 const target = document.getElementById("app");
 
@@ -216,7 +229,7 @@ console.log(result);
 
 ## Summary
 
-The current Temme syntax is based on named exports rather than a global `Temme.parse(...)` API.
+Temme is used through named exports, or through the `Temme` global of the script tag builds (`Temme.parse(...)`).
 
 For rendering, the primary entry point is:
 

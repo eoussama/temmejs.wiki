@@ -6,31 +6,33 @@ Below is the fully normalized shape Temme works with after validation and saniti
 
 ```js
 {
-  temmeIds: [],
   ref: "",
-  id: "",
   name: "div",
-  classes: [],
-  childNodes: [],
-  templates: [],
-  attributes: {},
-  dataset: {},
+  id: "",
   content: {
     type: "text",
     value: ""
   },
+  temmeIds: [],
+  templates: [],
+  classes: [],
+  childNodes: [],
+  attributes: {},
+  dataset: {},
   from: {
     ref: "",
     mode: "append",
-    include: ["name", "id", "classes", "attributes", "dataset", "content", "childNodes"],
-    exclude: [],
     children: {
       allow: false,
       placement: "after"
-    }
+    },
+    include: ["attributes", "childNodes", "classes", "content", "dataset", "id", "name"],
+    exclude: []
   }
 }
 ```
+
+Each hierarchy object gets its own copy of these defaults. Templates get the same shape, minus `name`, `childNodes` and `templates`.
 
 All options and sub-options are case-sensitive, and their value types are strict. If a hierarchy contains invalid option names, invalid sub-option names, invalid types, or invalid values, Temme will reject the hierarchy during validation.
 
@@ -112,7 +114,7 @@ Temme normalizes this array by:
 
 | Data type | Default value | Accepted value(s) |
 |:---------:|:-------------:|:-----------------:|
-| `Record<string, unknown>` | `{}` | Any object representing HTML attributes. |
+| `Record<string, string \| number \| boolean>` | `{}` | Any object representing HTML attributes; values are stringified. |
 
 A map of HTML attributes to apply to the parsed element.
 
@@ -132,7 +134,7 @@ attributes: {
 
 | Data type | Default value | Accepted value(s) |
 |:---------:|:-------------:|:-----------------:|
-| `Record<string, unknown>` | `{}` | Any object representing `data-*` values. |
+| `Record<string, string \| number \| boolean>` | `{}` | Any object representing `data-*` values; values are stringified. |
 
 A map of dataset values that will be written to the element’s `dataset`.
 
@@ -173,7 +175,7 @@ Important behaviors:
 - templates are not rendered into the DOM
 - templates can inherit from other templates
 - rendered nodes can inherit from templates
-- templates cannot inherit from rendered nodes
+- templates cannot inherit from rendered nodes, but can inherit from outer elements (`@selector`)
 
 ---
 
@@ -248,7 +250,7 @@ Accepted patterns:
 Notes:
 
 - local references must point to a valid in-scope hierarchy or template
-- selector references are resolved with `document.querySelector(...)`
+- selector references are resolved with `querySelector(...)` on the target's document; they honor `include` and `exclude`, but never provide a tag name or child nodes
 
 ### `from.mode`
 
@@ -265,7 +267,7 @@ Controls how inherited values are merged.
 
 | Data type | Default value | Accepted value(s) |
 |:---------:|:-------------:|:-----------------:|
-| `string[]` | `["name", "id", "classes", "attributes", "dataset", "content", "childNodes"]` | Valid inheritable option names only. |
+| `string[]` | `["attributes", "childNodes", "classes", "content", "dataset", "id", "name"]` | Valid inheritable option names only. |
 
 Restricts inheritance to only the specified option names.
 
@@ -283,8 +285,8 @@ If `exclude` is present, everything except those listed options is inherited.
 
 Important:
 
-- `include` and `exclude` cannot be used together
-- Temme throws an error if both are present at the same time
+- `include` and `exclude` cannot restrict inheritance together
+- Temme throws an `InvalidReferencingOptionError` if both are non-empty at the same time
 
 ### `from.children`
 
@@ -329,7 +331,9 @@ Validation checks include:
 - invalid accepted values
 - invalid references
 - invalid template usage
-- invalid inheritance combinations such as using both `include` and `exclude`
+- invalid inheritance combinations such as non-empty `include` and `exclude` together
+- references to elements out of scope (nested deeper than the referencing object)
+- circular inheritance, such as `a` inheriting from `b` inheriting from `a`
 
 Because of that, the recommended approach is:
 
